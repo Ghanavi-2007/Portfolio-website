@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ghanavi | Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- 🔥 Firebase Realtime Database -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+      import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDWNJUV7-ibL0FWz4MBzqOoV6eEVxKDfCQ",
+        authDomain: "portfolio-website-ghanavi.firebaseapp.com",
+        databaseURL: "https://portfolio-website-ghanavi-default-rtdb.firebaseio.com",
+        projectId: "portfolio-website-ghanavi",
+        storageBucket: "portfolio-website-ghanavi.appspot.com",
+        messagingSenderId: "689611213920",
+        appId: "1:689611213920:web:b841e6117e2084130f4705"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      // make DB available to React
+      window.firebaseDB = { db, ref, push };
+    </script>
+  </head>
+
+  <body class="bg-gray-900 text-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      // 🔥 Backend function
+      function sendMessage() {
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const message = document.getElementById("message").value;
+
+        if (!name || !email || !message) {
+          alert("Please fill all fields");
+          return;
+        }
+
+        const { db, ref, push } = window.firebaseDB;
+
+        push(ref(db, "messages"), {
+          name,
+          email,
+          message,
+          createdAt: new Date().toISOString()
+        })
+        .then(() => {
+          alert("Message sent successfully!");
+          document.getElementById("name").value = "";
+          document.getElementById("email").value = "";
+          document.getElementById("message").value = "";
+        })
+        .catch((err) => {
+          alert("Error sending message");
+          console.error(err);
+        });
+      }
+
+      function App() {
+        return (
+          <div className="font-sans">
+
+            {/* Navbar */}
+            <nav className="flex justify-between items-center px-10 py-5 bg-gray-800">
+              <h1 className="text-2xl font-bold">Ghanavi</h1>
+              <div className="space-x-6">
+                <a href="#about" className="hover:text-teal-400">About</a>
+                <a href="#skills" className="hover:text-teal-400">Skills</a>
+                <a href="#projects" className="hover:text-teal-400">Projects</a>
+                <a href="#contact" className="hover:text-teal-400">Contact</a>
+              </div>
+            </nav>
+
+            {/* Hero */}
+            <section className="h-screen flex flex-col justify-center items-center text-center">
+              <h2 className="text-5xl font-bold mb-4">
+                Hi, I'm <span className="text-teal-400">Ghanavi</span>
+              </h2>
+              <p className="text-xl text-gray-300 mb-6">
+                Computer Science Student | Aspiring Developer
+              </p>
+            </section>
+
+            {/* About */}
+            <section id="about" className="px-10 py-20 bg-gray-800">
+              <h3 className="text-3xl font-bold mb-6">About Me</h3>
+              <p className="text-gray-300 max-w-3xl">
+                I'm a Computer Science student passionate about building clean,
+                aesthetic, and meaningful digital experiences using modern
+                web technologies.
+              </p>
+            </section>
+
+            {/* Skills */}
+            <section id="skills" className="px-10 py-20">
+              <h3 className="text-3xl font-bold mb-6">Skills</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {["HTML", "CSS", "Tailwind", "JavaScript", "React", "Python"].map(skill => (
+                  <div key={skill} className="bg-gray-800 p-4 rounded-lg text-center">
+                    {skill}
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Projects */}
+            <section id="projects" className="px-10 py-20 bg-gray-800">
+              <h3 className="text-3xl font-bold mb-6">Projects</h3>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-gray-900 p-6 rounded-lg">
+                  <h4 className="text-xl font-semibold mb-2">Portfolio Website</h4>
+                  <p className="text-gray-400">
+                    A full-stack portfolio with React, Tailwind, and Firebase.
+                  </p>
+                </div>
+                <div className="bg-gray-900 p-6 rounded-lg">
+                  <h4 className="text-xl font-semibold mb-2">Mini Web App</h4>
+                  <p className="text-gray-400">
+                    A frontend project showcasing core web fundamentals.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Contact (Backend Connected) */}
+            <section id="contact" className="px-10 py-20 text-center">
+              <h3 className="text-3xl font-bold mb-6">Contact Me</h3>
+
+              <input
+                id="name"
+                className="block w-full max-w-md mx-auto mb-3 p-2 rounded text-black"
+                placeholder="Your Name"
+              />
+
+              <input
+                id="email"
+                className="block w-full max-w-md mx-auto mb-3 p-2 rounded text-black"
+                placeholder="Your Email"
+              />
+
+              <textarea
+                id="message"
+                className="block w-full max-w-md mx-auto mb-3 p-2 rounded text-black"
+                placeholder="Your Message"
+              ></textarea>
+
+              <button
+                onClick={sendMessage}
+                className="bg-teal-400 text-black px-6 py-2 rounded font-semibold hover:bg-teal-300"
+              >
+                Send Message
+              </button>
+            </section>
+
+            {/* Footer */}
+            <footer className="bg-gray-800 text-center py-4 text-gray-400">
+              © 2026 Ghanavi. All rights reserved.
+            </footer>
+
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
